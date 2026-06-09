@@ -45,6 +45,10 @@ function escribirEnPantalla(texto) {
     }
 
     if (texto === ',') {
+        if (textoActual.endsWith(' ')) {
+            return;
+        }
+
         let partes = textoActual.split(' '); 
         let ultimoNumero = partes[partes.length - 1]; 
         
@@ -57,6 +61,9 @@ function escribirEnPantalla(texto) {
         pantalla.textContent = texto;
     } else {
         if (['+', '-', 'x', '/'].includes(texto)) {
+            if (textoActual.endsWith(' ')) {
+                pantalla.textContent = textoActual.slice(0, -3);
+            }
             pantalla.textContent += ` ${texto} `;
         } else {
             pantalla.textContent += texto;
@@ -115,6 +122,8 @@ function resolverExpresion() {
 }
 
 function aplicarFuncionEspecial(funcion) {
+    let expresionOriginal = pantalla.textContent; 
+    
     let expresion = pantalla.textContent.replace(/x/g, '*').replace(/,/g, '.');
     let valorActual = 0;
     
@@ -164,7 +173,18 @@ function aplicarFuncionEspecial(funcion) {
             break;
     }
 
-    pantalla.textContent = resultado.toString().replace('.', ',');
+        let resultadoFormateado = resultado.toString().replace('.', ',');
+        pantalla.textContent = resultadoFormateado;
+
+        historial.push({
+            operacion: expresionOriginal,
+            resultado: resultadoFormateado
+        });
+
+        guardarHistorialEnMemoria();
+
+        renderizarHistorial();
+
 }
 
 document.addEventListener('keydown', (event) => {
@@ -200,12 +220,6 @@ document.addEventListener('keydown', (event) => {
 function manejarMemoria(accion) {
     let expresion = pantalla.textContent.replace(/x/g, '*').replace(/,/g, '.');
     let valorActual = 0;
-    
-    try {
-        valorActual = eval(expresion) || 0;
-    } catch {
-        return;
-    }
 
     switch (accion) {
         case 'MC': 
@@ -215,9 +229,19 @@ function manejarMemoria(accion) {
             escribirEnPantalla(memoria.toString().replace('.', ','));
             break;
         case 'M+':
+            try {
+                valorActual = eval(expresion) || 0;
+                } catch {
+                return;
+            }
             memoria += valorActual;
             break;
         case 'M-':
+            try {
+                valorActual = eval(expresion) || 0;
+                } catch {
+                return;
+            }
             memoria -= valorActual;
             break;
     }
